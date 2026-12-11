@@ -1134,6 +1134,7 @@ function addEV(a,k,n){a.ev=a.ev||{hp:0,atk:0,def:0,spd:0};const tot=a.ev.hp+a.ev
 const topStat=sp=>{const b=base(sp);return['hp','atk','def','spd'].reduce((x,y)=>b[y]>b[x]?y:x)};
 const TRN={exp:['基礎修行','経験値が多くたまる',null],hp:['持久走','HPの努力値が上がる','hp'],atk:['打ち込み','攻撃の努力値が上がる','atk'],def:['受け身','防御の努力値が上がる','def'],spd:['走り込み','素早さの努力値が上がる','spd']};
 const DUR=[[10,'10分',.35,4],[60,'1時間',1.3,14],[240,'4時間',3.6,40]];
+const VER='2026.12.11c';
 const SYN=[['w','b',10],['b','g',8],['g','r',6],['r','s',5]];
 let trC='exp',trD=1;
 const TIER={fire:['ember','flame','blast','wisp'],water:['gun','surf','hydro','aheal'],wood:['leaf','drain','storm','powder'],light:['spark','bolt','ray','twave'],dark:['bite','shadow','night','hypno']};
@@ -1478,6 +1479,7 @@ function helpHtml(){const cell=(m,d)=>{const v=eff(m,d);return`<td class="${v>1?
   return`<section class="sec"><h3>属性相性</h3><p class="tip">◎は2倍、△は半分。自分と同じ属性の技は1.5倍（タイプ一致）。</p>
   <table class="tt"><tr><th>技＼受</th>${AK.map(k=>`<th style="color:${ATTR[k].d}">${ATTR[k].n}</th>`).join('')}</tr>${AK.map(d=>`<tr><th style="color:${ATTR[d].d}">${ATTR[d].n}</th>${AK.map(m=>cell(d,m)).join('')}</tr>`).join('')}</table><p class="tip">表の見方：左の列が技の属性、上の行が受ける側の属性です。</p></section>
   <section class="sec"><h3>状態異常</h3><p class="tip">やけど：毎ターン1/16のダメージ、攻撃が半分（火属性はかからない）<br>どく：毎ターン1/8のダメージ<br>まひ：素早さが半分、25%で動けない（光属性はかからない）<br>ねむり：1〜3ターン動けない</p></section>
+  <p class="tip" style="text-align:center">バージョン ${VER}</p>
   <section class="sec"><h3>特性</h3><p class="tip">${Object.values(AB).map(([n,d])=>`<b>${n}</b>：${d}`).join('<br>')}</p></section>
   <section class="sec"><h3>育て方</h3><p class="tip">卵から幼年期が生まれます。同じ種類を合成すると進化します（成長期はLv12、成熟期はLv28、究極体はLv45と進化の石3個）。成熟期への進化は3つから選べます。野生の仲間は合成で覚醒します。機嫌が良いほど強くなります。</p></section>`}
 $('dseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sub2.dex=b.dataset.s;renderDex()}});
@@ -1795,10 +1797,12 @@ daily();if(G.allies.length&&!G.party.length)G.party=[G.allies[0].u];
 document.documentElement.dataset.skin=G.skin||'night';skinLbl();icons(document);hud();if(!G.starter)renderStart();tab('farm');layout();renderCard();checkAch();save();if(toastLater)toast(toastLater);
 addEventListener('resize',()=>{layout();bgC=null});requestAnimationFrame(loop);
 let tk=0;setInterval(()=>{farmStep(1);daily();tk++;if(tk%5===0){checkAch();save();hud()}if(mode==='farm'&&cur==='farm'&&!sel&&tk%5===0)renderCard();if(mode==='farm'&&cur==='ally'&&tk%15===0&&$('p-detail').hidden)renderAlly();layout()},1000);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});addEventListener('pagehide',()=>{try{save()}catch(e){}});window.__save=()=>{try{save()}catch(e){}};
 }
 </script>
 
-<script>if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(function(){});</script>
+<script>if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){var hadSW=!!navigator.serviceWorker.controller,rl=false;
+navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update();document.addEventListener("visibilitychange",function(){if(!document.hidden)r.update()})}).catch(function(){});
+navigator.serviceWorker.addEventListener("controllerchange",function(){if(!hadSW||rl)return;rl=true;if(window.__save)window.__save();location.reload()})}</script>
 </body>
 </html>
