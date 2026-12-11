@@ -233,6 +233,9 @@ h4{font-size:12px;margin:18px 2px 8px;color:var(--sub);font-weight:700;letter-sp
 .cgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:18px}.cgrid .tile{background:rgba(255,255,255,.06);color:#f4efe4;animation:rise .4s both;animation-delay:var(--d)}.cgrid canvas{width:44px;height:44px}.cgrid small{font-size:9px}
 .lvb{position:fixed;left:50%;top:calc(52px + env(safe-area-inset-top));transform:translate(-50%,0);z-index:25;display:flex;align-items:center;gap:10px;padding:8px 16px 8px 8px;border-radius:12px;background:rgba(20,20,22,.92);color:#f4efe4;box-shadow:0 10px 30px rgba(0,0,0,.4),inset 0 0 0 1px rgba(226,200,141,.35);animation:lvIn .35s cubic-bezier(.2,.9,.3,1.1);transition:opacity .4s,transform .4s;white-space:nowrap}
 .lvb.out{opacity:0;transform:translate(-50%,-20px)}.lvb canvas{width:40px;height:40px}.lvb small{display:block;font-size:10px;letter-spacing:.2em;color:#e2c88d}.lvb b{font-size:14px}.lvb em{font-style:normal;font-size:12px;color:#b8b1a2;margin-left:6px}.lvb strong{color:#e2c88d;font-size:16px}
+.mvb .pp{position:absolute;right:8px;bottom:6px;font-style:normal;font-size:9.5px;color:var(--sub);font-variant-numeric:tabular-nums}.mvb.low .pp{color:var(--ng);font-weight:700}
+.moves .mvb .ef{top:6px}
+.evb{display:block;height:3px;margin:5px 10px 2px;border-radius:2px;background:var(--bar);overflow:hidden}.evb i{display:block;height:100%;background:var(--ac)}.stats .evn{font-size:9.5px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1096,7 +1099,7 @@ const ALLYSP=SPC.filter(s=>s.pet||s.rec||s.x);
 const LINE={p:{n:'ぷに',d:'硬くて粘り強い',nm:'ぷに'},d:{n:'ドラ',d:'攻撃が得意',nm:'ドラ'},n:{n:'ニャ',d:'素早さが自慢',nm:'ニャン'},t:{n:'トリ',d:'速くて鋭い',nm:'ピヨ'},m:{n:'メカ',d:'防御が厚い',nm:'ロボ'},w:{n:'野生',d:'',nm:''},x:{n:'珍獣',d:'ガチャでしか出会えない特別な仲間',nm:''}};
 const CH=[['緑の草原',['wood','light'],'#9ad8ff','#8fd16a'],['青い海',['water','light'],'#6cc0ff','#5aa9e6'],['炎の火山',['fire','dark'],'#4a1f24','#7a4430'],['光の天空',['light','water'],'#ffd6ef','#ffffff'],['闇の魔界',['dark','fire'],'#1c0d33','#3a2250'],
 ['荒野の砂漠',['fire','light'],'#ffd9a0','#e8bf7a'],['深海の都',['water','dark'],'#103262','#1d4c80'],['古の森',['wood','dark'],'#2c5a3a','#4c7a3c'],['雷雲の峰',['light','water'],'#5a5f8a','#9aa0c0'],['果ての空間',['dark','light'],'#08051a','#241640']].map(([n,a,s,g])=>({n,a,s,g}));
-const SHARD={w:{n:'白のカケラ',cost:10,rate:[55,33,10,2,0]},b:{n:'青のカケラ',cost:10,rate:[20,42,29,8,1]},g:{n:'金のカケラ',cost:10,rate:[0,22,46,27,5]},r:{n:'虹のカケラ',cost:5,rate:[0,0,42,43,15]},s:{n:'星のカケラ',cost:3,rate:[0,0,0,65,35]}};
+const SHARD={w:{n:'白のカケラ',cost:10,rate:[60,32,7,1,0]},b:{n:'青のカケラ',cost:10,rate:[22,46,26,5,1]},g:{n:'金のカケラ',cost:10,rate:[0,28,50,19,3]},r:{n:'虹のカケラ',cost:10,rate:[0,0,52,39,9]},s:{n:'星のカケラ',cost:10,rate:[0,0,0,78,22]}};
 const EGGL={1:['p','n'],2:['p','n','t'],3:['d','t','m','n'],4:['d','m','t'],5:['p','d','n','t','m']};
 const HATCH=[0,2,4,8,15,25];
 const CROP={carrot:{n:'にんじん',t:180,y:3,seed:8,fx:'お腹＋25'},apple:{n:'りんご',t:900,y:2,seed:35,fx:'お腹＋35・機嫌＋10'},dfruit:{n:'ドラゴンフルーツ',t:3600,y:1,seed:120,fx:'お腹＋20・経験値大'}};
@@ -1121,6 +1124,18 @@ leaf:['葉っぱカッター','wood',55,95,{hc:1}],drain:['ギガドレイン','
 spark:['スパーク','light',40,100,{st:'par',ch:10}],bolt:['ライトニング','light',90,100,{st:'par',ch:10}],ray:['セイクリッドレイ','light',110,85,{st:'par',ch:20}],twave:['電磁波','light',0,90,{st:'par',ch:100}],
 bite:['噛みつく','dark',60,100,{fs:{def:-1},ch:20}],shadow:['シャドーボール','dark',80,100,{fs:{def:-1},ch:20}],night:['ナイトバースト','dark',110,85,{hc:1}],hypno:['催眠術','dark',0,65,{st:'slp',ch:100}]};
 const MVL={};for(const k in MV){const [n,t,p,a,o]=MV[k];MVL[k]=Object.assign({id:k,n,t,p,a},o||{})}
+MVL.struggle={id:'struggle',n:'わるあがき',t:'none',p:50,a:100,recoil:.25};
+const PPMAX=id=>{const M=MVL[id];if(id==='struggle')return 99;if(!M.p)return M.heal||M.protect||M.st==='slp'?10:15;if(M.multi||M.pr)return 20;return M.p>=110?5:M.p>=85?10:M.p>=55?15:25};
+function syncPP(a){a.pp=a.pp||{};const now=Date.now();if(!a.ppT||!Object.keys(a.pp).length){a.ppT=now;return}const n=Math.floor((now-a.ppT)/180000);if(n>0){for(const k in a.pp){a.pp[k]-=n;if(a.pp[k]<=0)delete a.pp[k]}a.ppT+=n*180000}}
+const ppLeft=(m,id)=>PPMAX(id)-((m.ppU||m.pp||{})[id]||0);
+const ITEMS={bk1:['経験の書・小',150,'経験値+300'],bk2:['経験の書・中',600,'経験値+1500'],bk3:['経験の書・大',2000,'経験値+6000'],pp:['元気の実',120,'技のPPを全回復'],ehp:['体力の薬',300,'HPの努力値+10'],eatk:['力の薬',300,'攻撃の努力値+10'],edef:['守りの薬',300,'防御の努力値+10'],espd:['速さの薬',300,'素早さの努力値+10']};
+const BKX={bk1:300,bk2:1500,bk3:6000},EVMAX=120,EVTOT=300,EVN={hp:'HP',atk:'攻撃',def:'防御',spd:'素早さ'};
+function addEV(a,k,n){a.ev=a.ev||{hp:0,atk:0,def:0,spd:0};const tot=a.ev.hp+a.ev.atk+a.ev.def+a.ev.spd,add=Math.max(0,Math.min(n,EVMAX-(a.ev[k]||0),EVTOT-tot));a.ev[k]=(a.ev[k]||0)+add;return add}
+const topStat=sp=>{const b=base(sp);return['hp','atk','def','spd'].reduce((x,y)=>b[y]>b[x]?y:x)};
+const TRN={exp:['基礎修行','経験値が多くたまる',null],hp:['持久走','HPの努力値が上がる','hp'],atk:['打ち込み','攻撃の努力値が上がる','atk'],def:['受け身','防御の努力値が上がる','def'],spd:['走り込み','素早さの努力値が上がる','spd']};
+const DUR=[[10,'10分',.35,4],[60,'1時間',1.3,14],[240,'4時間',3.6,40]];
+const SYN=[['w','b',10],['b','g',8],['g','r',6],['r','s',5]];
+let trC='exp',trD=1;
 const TIER={fire:['ember','flame','blast','wisp'],water:['gun','surf','hydro','aheal'],wood:['leaf','drain','storm','powder'],light:['spark','bolt','ray','twave'],dark:['bite','shadow','night','hypno']};
 const LT={p:{n:['tackle','body','brave'],s:['harden','recover'],c:'light'},d:{n:['scratch','slash','brave'],s:['leer','swords'],c:'dark'},n:{n:['scratch','fury','slash'],s:['agility','protect'],c:'wood'},t:{n:['quick','wing','brave'],s:['agility','roost'],c:'light'},m:{n:['tackle','metal','hyper'],s:['harden','protect'],c:'fire'},w:{n:['tackle','body','brave'],s:['growl','swords'],c:null}};
 function learnset(id,at){const s=BY[id],L=LT[s.kit||s.line];let c=L.c;if(!c||c===at){c=AK[((s.ix||0)*3+AK.indexOf(at)+1)%5];if(c===at)c=AK[(AK.indexOf(at)+2)%5]}const A=TIER[at],C=TIER[c];
@@ -1129,8 +1144,8 @@ const known=(id,at,lv)=>{const o=[];for(const[l,m]of learnset(id,at))if(l<=lv&&!
 const autoMv=(id,at,lv)=>known(id,at,lv).slice(-4);
 const CYC={fire:'wood',wood:'water',water:'fire'};
 function eff(m,d){if(m==='none')return 1;if(CYC[m]){if(CYC[m]===d)return 2;if(CYC[d]===m||m===d)return .5;return 1}if((m==='light'&&d==='dark')||(m==='dark'&&d==='light'))return 2;if(m===d)return .5;return 1}
-function calc(a){const b=base(a.sp),lv=a.lv,k=(a.tal||1)*(1+.06*(a.awk||0))*(a.mood!=null?.9+.15*a.mood/100:1);
-  return{mh:Math.floor((Math.floor(2*b.hp*lv/100)+lv+10)*k),atk:Math.floor((Math.floor(2*b.atk*lv/100)+5)*k),def:Math.floor((Math.floor(2*b.def*lv/100)+5)*k),spd:Math.floor((Math.floor(2*b.spd*lv/100)+5)*k)}}
+function calc(a){const b=base(a.sp),lv=a.lv,e=a.ev||{},ev=s=>Math.floor((e[s]||0)*lv/200),k=(a.tal||1)*(1+.06*(a.awk||0))*(a.mood!=null?.9+.15*a.mood/100:1);
+  return{mh:Math.floor((Math.floor(2*b.hp*lv/100)+lv+10+ev('hp'))*k),atk:Math.floor((Math.floor(2*b.atk*lv/100)+5+ev('atk'))*k),def:Math.floor((Math.floor(2*b.def*lv/100)+5+ev('def'))*k),spd:Math.floor((Math.floor(2*b.spd*lv/100)+5+ev('spd'))*k)}}
 const AB={regen:['再生','毎ターン終わりにHPを1/16回復'],tech:['器用','威力60以下の技の威力が1.5倍'],sturdy:['鉄壁','HPが満タンなら一撃では倒れない'],mypace:['マイペース','状態異常にならない'],majesty:['王の威厳','相手の技の命中率が1割下がる'],
  blaze:['逆境','HPが1/3以下のとき自分の属性の技が1.5倍'],scale:['竜鱗','HPが満タンのとき受けるダメージ半減'],reckless:['捨て身','反動のある技の威力が1.2倍'],luck:['強運','急所に当たりやすい'],speed:['加速','毎ターン素早さが上がる'],
  adapt:['適応力','タイプ一致の威力が2倍になる'],static:['帯電','攻撃を受けると30%で相手をまひ'],poison:['毒の体','攻撃を受けると30%で相手をどく'],flame:['炎の体','攻撃を受けると30%で相手をやけど'],intim:['威圧','場に出たとき相手の攻撃を下げる'],
@@ -1145,7 +1160,7 @@ function mvDesc(M){if(M.heal)return'HPを回復';if(M.protect)return'攻撃を�
 const NM={get plot(){return G.skin==='farm'?'畑':'菜園'},get nest(){return G.skin==='farm'?'巣箱':'孵化器'},get shop(){return G.skin==='farm'?'お店':'ショップ'},get home(){return G.skin==='farm'?'牧場':'拠点'}};
 // ================= セーブ =================
 let G=null,toastLater=null;
-const newGame=()=>({v:4,skin:'night',coins:120,food:{carrot:6,apple:1,dfruit:0},seed:{carrot:6,apple:1,dfruit:0},inv:{stone:0},sh:{w:10,b:0,g:0,r:0,s:0},eggs:[],nest:[null,null],plots:Array.from({length:6},()=>({c:null,at:0})),allies:[],party:[],uid:1,dex:{},edex:{},ach:{},
+const newGame=()=>({v:4,skin:'night',coins:120,food:{carrot:6,apple:1,dfruit:0},seed:{carrot:6,apple:1,dfruit:0},inv:{stone:0,bk1:0,bk2:0,bk3:0,pp:0,ehp:0,eatk:0,edef:0,espd:0},train:[null,null],sh:{w:10,b:0,g:0,r:0,s:0},eggs:[],nest:[null,null],plots:Array.from({length:6},()=>({c:null,at:0})),allies:[],party:[],uid:1,dex:{},edex:{},ach:{},
   st:{feed:0,win:0,hatch:0,ult:0,earn:0,pulls:0,r5:0,sub:0,boss:0,fuse:0,rec:0,harv:0,evo:0},prog:0,starter:false,daily:{d:'',streak:0},poops:[],boxMax:60,last:Date.now(),seedSel:'carrot'});
 function mkAlly(sp,attr,lv,tal=1){const a={u:G.uid++,sp,attr,lv,exp:0,tal,awk:0,hun:80,mood:70,mv:[]};a.mv=autoMv(sp,attr,lv);return a}
 function addAlly(a){G.allies.push(a);if(G.party.length<3)G.party.push(a.u);regA(a);return a}
@@ -1158,7 +1173,7 @@ function load(){let v=null;try{v=JSON.parse(localStorage.getItem(KEY))}catch(e){
       if(!G.allies.length&&!G.eggs.length)G.starter=false;toastLater='前のデータを引き継ぎました'}}catch(e){}}
 function save(){G.last=Date.now();try{localStorage.setItem(KEY,JSON.stringify(G))}catch(e){}}
 const R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),cl=v=>clamp(v,0,100);
-const byU=u=>G.allies.find(a=>a.u===u),party=()=>G.party.map(byU).filter(Boolean);
+const byU=u=>G.allies.find(a=>a.u===u),inTrain=u=>(G.train||[]).some(x=>x&&x.u===u),party=()=>G.party.map(byU).filter(a=>a&&!inTrain(a.u));
 let tq=[],tOn=false;
 function toast(t){tq.push(t);if(!tOn)nextT()}
 function nextT(){const t=tq.shift();if(!t){tOn=false;return}tOn=true;const el=$('toast');el.textContent=t;el.classList.add('on');setTimeout(()=>{el.classList.remove('on');setTimeout(nextT,300)},2200)}
@@ -1363,14 +1378,17 @@ const sprC=root=>root.querySelectorAll('canvas[data-sp]').forEach(c=>thumb(c,c.d
 
 // ================= 仲間 =================
 let asort='lv';
-function renderAlly(){const now=Date.now(),b=$('b-ally');const list=G.allies.slice().sort(asort==='lv'?(x,y)=>y.lv-x.lv:asort==='rar'?(x,y)=>BY[y.sp].rar-BY[x.sp].rar||y.lv-x.lv:(x,y)=>x.sp.localeCompare(y.sp)||AK.indexOf(x.attr)-AK.indexOf(y.attr));
+function renderAlly(){const now=Date.now(),b=$('b-ally');G.train=G.train.map(x=>x&&byU(x.u)?x:null);const list=G.allies.slice().sort(asort==='lv'?(x,y)=>y.lv-x.lv:asort==='rar'?(x,y)=>BY[y.sp].rar-BY[x.sp].rar||y.lv-x.lv:(x,y)=>x.sp.localeCompare(y.sp)||AK.indexOf(x.attr)-AK.indexOf(y.attr));
   b.innerHTML=`<section class="sec"><h3>${NM.nest} <small>${G.nest.filter(Boolean).length}/${G.nest.length}</small></h3><div class="nests">${G.nest.map((e,i)=>e?`<div class="ns"><span data-vi="egg" data-at="${e.attr}" data-s="34"></span><span class="rar">${stars(e.r)}</span>${now>=e.at?`<button class="btn sm" data-hatch="${i}">かえす</button>`:`<small>あと${Math.ceil((e.at-now)/60000)}分</small>`}</div>`:`<div class="ns em"><small>空き</small></div>`).join('')}</div>
     ${G.eggs.length?`<p class="tip">卵ボックス（${G.eggs.length}個）：タップすると${NM.nest}で温めます</p><div class="grid">${G.eggs.map((e,i)=>`<button class="tile q${e.r}" data-put="${i}"><span data-vi="egg" data-at="${e.attr}" data-s="30"></span><span class="rar">${stars(e.r)}</span><small>${LINE[e.line].n}・${ATTR[e.attr].n}</small></button>`).join('')}</div>`:'<p class="tip">卵はガチャで手に入ります</p>'}</section>
+  <section class="sec"><h3>修行場 <small>${G.train.filter(Boolean).length}/${G.train.length}・仲間の詳細から出発</small></h3><div class="nests">${G.train.map((x,i)=>{const a=x&&byU(x.u);if(!a)return`<div class="ns em"><small>空き</small></div>`;const left=x.end-now;return`<div class="ns"><canvas data-sp="${a.sp}" data-at="${a.attr}" style="width:44px;height:40px"></canvas><small>${TRN[x.c][0]}</small>${left<=0?`<button class="btn sm" data-tget="${i}">受け取る</button>`:`<small>あと${Math.ceil(left/60000)}分</small>`}</div>`}).join('')}</div></section>
   <section class="sec"><h3>パーティ <small>${G.party.length}/3・先頭がリーダー</small></h3><div class="party">${[0,1,2].map(i=>{const a=byU(G.party[i]);return a?`<button class="tile big q${BY[a.sp].rar}" data-det="${a.u}"><canvas data-sp="${a.sp}" data-at="${a.attr}"></canvas><b>${esc(BY[a.sp].n)}</b><small>Lv${a.lv}・${ATTR[a.attr].n}</small></button>`:`<div class="tile big em">空き</div>`}).join('')}</div></section>
   <section class="sec"><h3>仲間一覧 <small>${G.allies.length}/${G.boxMax}</small></h3><div class="chips">${[['lv','レベル順'],['rar','レア度順'],['sp','種類順']].map(([k,n])=>`<button data-sort="${k}" class="${asort===k?'on':''}">${n}</button>`).join('')}</div>
   <div class="grid">${list.map(a=>`<button class="tile q${BY[a.sp].rar} ${G.party.includes(a.u)?'inp':''}" data-det="${a.u}"><canvas data-sp="${a.sp}" data-at="${a.attr}"></canvas><span class="rar">${stars(BY[a.sp].rar)}${a.awk?'<i>+'+a.awk+'</i>':''}</span><small>Lv${a.lv}</small></button>`).join('')}</div></section>`;
   icons(b);sprC(b)}
 $('b-ally').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tget!=null){const i=+b.dataset.tget,x=G.train[i],m=x&&byU(x.u);G.train[i]=null;if(!m)return renderAlly();const D=DUR[x.d],f0=m.lv,xp=Math.round(need(m.lv)*D[2]*(x.c==='exp'?1.6:1)),sk=TRN[x.c][2];const up=addExp(m,xp);let ev=0;if(sk)ev=addEV(m,sk,D[3]);m.mood=cl(m.mood+8);
+    if(G.party.length<3)G.party.push(m.u);if(up)lvBanner(m,f0);toast(`${BY[m.sp].n}が修行から帰ってきた！ 経験値+${xp}${sk?`・${EVN[sk]}の努力値+${ev}`:''}`);after();return renderAlly()}
   if(b.dataset.sort){asort=b.dataset.sort;return renderAlly()}
   if(b.dataset.det)return openDetail(+b.dataset.det);
   if(b.dataset.put!=null){const i=G.nest.indexOf(null);if(i<0)return toast(NM.nest+'がいっぱいです（'+NM.shop+'で増やせます）');const e=G.eggs.splice(+b.dataset.put,1)[0];G.nest[i]=Object.assign(e,{at:Date.now()+HATCH[e.r]*60000});toast(`${stars(e.r)}の卵を温め始めました（${HATCH[e.r]}分）`);after();return renderAlly()}
@@ -1382,21 +1400,30 @@ function openDetail(u){detU=u;if(!byU(u))return;fuseMat=null;$('p-detail').hidde
 function renderDetail(){const a=byU(detU);if(!a){$('p-detail').hidden=true;return}const s=BY[a.sp],st=calc(a),kn=known(a.sp,a.attr,a.lv),nf=nextForms(a),mats=G.allies.filter(x=>x.sp===a.sp&&x.u!==a.u),inP=G.party.includes(a.u);
   $('b-detail').innerHTML=`<section class="hero"><div class="pf lg"><canvas id="dS"></canvas></div><div><div class="cn"><b>${esc(s.n)}</b>${tag(a.attr)}</div><div class="rar">${stars(s.rar)}${a.awk?` <i>覚醒+${a.awk}</i>`:''}</div>
     <small>${s.pet?LINE[s.line].n+'系・'+STN[s.st]:s.x?'珍獣・'+STN[s.st]:CH[s.ch-1].n+'の野生'}・才能×${(a.tal||1).toFixed(2)}</small><div class="xp"><span>Lv${a.lv}</span>${bar(a.lv>=100?100:a.exp/need(a.lv)*100,'xp')}<span>${a.lv>=100?'MAX':a.exp+'/'+need(a.lv)}</span></div></div></section>
-  <div class="stats">${[['HP',st.mh],['攻撃',st.atk],['防御',st.def],['素早さ',st.spd]].map(([n,v])=>`<span><small>${n}</small><b>${v}</b></span>`).join('')}</div>
+  ${(()=>{const ev=Object.assign({hp:0,atk:0,def:0,spd:0},a.ev),bs=base(a.sp),tot=ev.hp+ev.atk+ev.def+ev.spd;return`<div class="stats">${[['HP','mh','hp'],['攻撃','atk','atk'],['防御','def','def'],['素早さ','spd','spd']].map(([n,k,e])=>`<span><small>${n}</small><b>${st[k]}</b><i class="evb"><i style="width:${ev[e]/EVMAX*100}%"></i></i><small class="evn">努力 ${ev[e]}</small></span>`).join('')}</div><p class="tip">努力値 ${tot}/${EVTOT}（各${EVMAX}まで）：バトル・修行・薬で上がります。種族の基本 HP${bs.hp}・攻${bs.atk}・防${bs.def}・速${bs.spd}</p>`})()}
   <div class="abl"><b>特性：${AB[abOf(a.sp)][0]}</b><small>${AB[abOf(a.sp)][1]}</small></div>
   <p class="tip">お腹 ${Math.round(a.hun)}・機嫌 ${Math.round(a.mood)}（能力×${(.9+.15*a.mood/100).toFixed(2)}）</p>
-  <section class="sec"><h3>技 <small>4つまで装備。タップで切り替え</small></h3><div class="moves">${kn.map(m=>{const M=MVL[m],on=a.mv.includes(m);return`<button data-mv="${m}" class="mvb ${on?'on':''}" style="--c:${ATTR[M.t].b}"><b>${M.n}</b><small>${ATTR[M.t].n}・${M.p?'威力'+M.p+'・命中'+M.a:mvDesc(M)}</small></button>`}).join('')}</div>
+  <section class="sec"><h3>技 <small>4つまで装備。タップで切り替え</small></h3><div class="moves">${kn.map(m=>{const M=MVL[m],on=a.mv.includes(m),pl=ppLeft(a,m),pm=PPMAX(m);return`<button data-mv="${m}" class="mvb ${on?'on':''}${pl<=Math.ceil(pm/4)?' low':''}" style="--c:${ATTR[M.t].b}"><i class="pp">PP ${pl}/${pm}</i><b>${M.n}</b><small>${ATTR[M.t].n}・${M.p?'威力'+M.p+'・命中'+M.a:mvDesc(M)}</small></button>`}).join('')}</div>
     ${learnset(a.sp,a.attr).filter(([l])=>l>a.lv).slice(0,2).map(([l,m])=>`<p class="tip">Lv${l}で「${MVL[m].n}」を覚える</p>`).join('')}</section>
+  ${(()=>{const tr=(G.train||[]).find(x=>x&&x.u===a.u);if(tr){const c=TRN[tr.c],left=tr.end-Date.now();return`<section class="sec"><h3>修行中</h3><p class="tip">${c[0]}（${DUR[tr.d][1]}）・${left>0?'あと'+Math.ceil(left/60000)+'分':'完了！ 仲間画面で受け取れます'}</p></section>`}
+    const free=(G.train||[]).indexOf(null);return`<section class="sec"><h3>修行 <small>バトル以外で育てる・空き${(G.train||[]).filter(x=>!x).length}/${(G.train||[]).length}</small></h3><div class="chips">${Object.entries(TRN).map(([k,c])=>`<button data-tc="${k}" class="${trC===k?'on':''}">${c[0]}</button>`).join('')}</div><div class="chips">${DUR.map((d,i)=>`<button data-td="${i}" class="${trD===i?'on':''}">${d[1]}</button>`).join('')}</div>
+      <p class="tip">${TRN[trC][1]}：経験値 約${Math.round(need(a.lv)*DUR[trD][2]*(trC==='exp'?1.6:1))}${TRN[trC][2]?`・${EVN[TRN[trC][2]]}の努力値 +${DUR[trD][3]}`:''}。修行中はバトルに出られません</p><button class="btn sub" style="width:100%" data-trgo ${free<0?'disabled':''}>${free<0?'修行場が空いていません':'修行に出す'}</button></section>`})()}
+  ${(()=>{const own=Object.keys(ITEMS).filter(k=>G.inv[k]>0);return`<section class="sec"><h3>アイテム <small>${own.length?'タップで使う':'お店で買えます'}</small></h3>${own.length?`<div class="list">${own.map(k=>`<div class="li"><span class="lic" data-vi="${k[0]==='b'?'book':k==='pp'?'apple':'gem'}" data-at="${k==='eatk'?'fire':k==='edef'?'water':k==='espd'?'light':k==='ehp'?'wood':'light'}" data-s="26"></span><div><b>${ITEMS[k][0]}</b><small>${ITEMS[k][2]}・所持 ${G.inv[k]}</small></div><button class="btn sm" data-use="${k}">使う</button></div>`).join('')}</div>`:''}</section>`})()}
   <section class="sec"><h3>合成</h3>${nf.length?`<p class="tip">同じ「${esc(s.n)}」を素材にして進化（Lv${EVLV[s.st]}以上${s.st===3?'・進化の石×3':''}）</p>`:`<p class="tip">同じ「${esc(s.n)}」を素材にして覚醒（能力＋6%、最大+5）</p>`}
     ${mats.length?`<div class="grid">${mats.map(m=>`<button class="tile q${BY[m.sp].rar} ${fuseMat===m.u?'sel':''} ${G.party.includes(m.u)?'inp':''}" data-mat="${m.u}"><canvas data-sp="${m.sp}" data-at="${m.attr}"></canvas><small>Lv${m.lv}・${ATTR[m.attr].n}</small></button>`).join('')}</div>`:'<p class="tip">素材にできる仲間がいません</p>'}<div id="fuse"></div></section>
   <div class="row"><button class="btn" data-p="party">${inP?'パーティから外す':'パーティに入れる'}</button>${inP&&G.party[0]!==a.u?'<button class="btn sub" data-p="lead">リーダーにする</button>':''}<button class="btn warn" data-p="rel">お別れ</button></div>`;
-  thumb($('dS'),a.sp,a.attr);sprC($('b-detail'));if(fuseMat)showFuse(a)}
+  thumb($('dS'),a.sp,a.attr);sprC($('b-detail'));icons($('b-detail'));if(fuseMat)showFuse(a)}
 let fuseMat=null,depArm=0;
 $('b-detail').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=byU(detU);if(!a)return;
+  if(b.dataset.tc){trC=b.dataset.tc;return renderDetail()}if(b.dataset.td!=null){trD=+b.dataset.td;return renderDetail()}
+  if(b.hasAttribute('data-trgo')){const i=G.train.indexOf(null);if(i<0||inTrain(a.u))return;if(party().length<=1&&G.party.includes(a.u))return toast('パーティが空になるので修行に出せません');G.train[i]={u:a.u,c:trC,d:trD,end:Date.now()+DUR[trD][0]*60000};G.party=G.party.filter(x=>x!==a.u);toast(`${BY[a.sp].n}が修行に出発した`);after();return renderDetail()}
+  if(b.dataset.use){const k=b.dataset.use;if(!(G.inv[k]>0))return;if(BKX[k]){const f0=a.lv;if(a.lv>=100)return toast('これ以上レベルは上がりません');G.inv[k]--;if(addExp(a,BKX[k]))lvBanner(a,f0);else toast(`経験値が${BKX[k]}たまった`)}
+    else if(k==='pp'){if(!Object.keys(a.pp||{}).length)return toast('PPは減っていません');G.inv[k]--;a.pp={};a.ppT=Date.now();toast('技のPPが全回復した')}
+    else{const s={ehp:'hp',eatk:'atk',edef:'def',espd:'spd'}[k],n=addEV(a,s,10);if(!n)return toast('これ以上は上がりません');G.inv[k]--;toast(`${EVN[s]}の努力値が${n}上がった`)}after();return renderDetail()}
   if(b.dataset.mv){const m=b.dataset.mv;if(a.mv.includes(m)){if(a.mv.length<=1)return toast('技は1つ以上必要です');a.mv=a.mv.filter(x=>x!==m)}else{if(a.mv.length>=4)return toast('装備できる技は4つまでです');a.mv.push(m)}after();return renderDetail()}
-  if(b.dataset.p==='party'){if(G.party.includes(a.u)){if(G.party.length<=1)return toast('パーティには1匹以上必要です');G.party=G.party.filter(x=>x!==a.u)}else{if(G.party.length>=3)return toast('パーティは3匹までです');G.party.push(a.u)}after();return renderDetail()}
+  if(b.dataset.p==='party'){if(inTrain(a.u))return toast('修行中です');if(G.party.includes(a.u)){if(G.party.length<=1)return toast('パーティには1匹以上必要です');G.party=G.party.filter(x=>x!==a.u)}else{if(G.party.length>=3)return toast('パーティは3匹までです');G.party.push(a.u)}after();return renderDetail()}
   if(b.dataset.p==='lead'){G.party=[a.u].concat(G.party.filter(x=>x!==a.u));after();return renderDetail()}
-  if(b.dataset.p==='rel'){if(G.allies.length<=1)return toast('最後の仲間とはお別れできません');if(Date.now()-depArm>3500){depArm=Date.now();b.textContent='もう一度押すとお別れ';return}
+  if(b.dataset.p==='rel'){if(inTrain(a.u))return toast('修行中はお別れできません');if(G.allies.length<=1)return toast('最後の仲間とはお別れできません');if(Date.now()-depArm>3500){depArm=Date.now();b.textContent='もう一度押すとお別れ';return}
     const s=BY[a.sp];gain(20*s.rar+a.lv*2);G.sh.w+=2*s.rar;G.allies=G.allies.filter(x=>x.u!==a.u);G.party=G.party.filter(x=>x!==a.u);if(!G.party.length&&G.allies.length)G.party=[G.allies[0].u];toast(`${s.n}は旅立ちました（コインとカケラを獲得）`);depArm=0;after();$('p-detail').hidden=true;return renderAlly()}
   if(b.dataset.mat){fuseMat=+b.dataset.mat;return renderDetail()}
   if(b.dataset.ev)return doFuse(a,b.dataset.ev)});
@@ -1417,20 +1444,22 @@ function pull(k,n){const S0=SHARD[k],out=[];for(let i=0;i<n;i++){if(G.sh[k]<S0.c
   if(!out.length)return toast(G.eggs.length>=30?'卵ボックスがいっぱいです（30個まで）':'カケラが足りません');lastPull=out;after();renderGacha();gachaShow(out)}
 const RC=['#a7afc4','#5ab0ff','#22b07d','#b45cff','#f2b705'];
 const SHOP=[['seed_carrot','にんじんの種 ×3',CROP.carrot.seed,'3分で3個とれる','carrot'],['seed_apple','りんごの種',CROP.apple.seed,'15分で2個とれる','apple'],['seed_dfruit','ドラゴンフルーツの種',CROP.dfruit.seed,'60分で1個・経験値が多い','dfruit'],
-  ['stone','進化の石',400,'究極進化に3個必要','stone'],['w5','白のカケラ ×10',150,'卵ガチャ用','gem','w'],['b2','青のカケラ ×5',450,'卵ガチャ用','gem','b'],
-  ['plot','菜園を広げる',0,'+2マス（最大12）','seed'],['nest','孵化器を増やす',0,'+1（最大4）','egg','fire'],['box','仲間の枠 +10',600,'最大120','paw','light']];
-const price=k=>k==='plot'?300*(G.plots.length-4):k==='nest'?1000*(G.nest.length-1):SHOP.find(x=>x[0]===k)[2];
+  ['stone','進化の石',400,'究極進化に3個必要','stone'],['w5','白のカケラ ×10',150,'卵ガチャ用','gem','w'],['b2','青のカケラ ×3',450,'卵ガチャ用','gem','b'],['it_bk1','経験の書・小',150,'経験値+300','book','light'],['it_bk2','経験の書・中',600,'経験値+1500','book','water'],['it_bk3','経験の書・大',2000,'経験値+6000','book','dark'],['it_pp','元気の実',120,'技のPPを全回復','apple','fire'],['it_ehp','体力の薬',300,'HPの努力値+10','gem','wood'],['it_eatk','力の薬',300,'攻撃の努力値+10','gem','fire'],['it_edef','守りの薬',300,'防御の努力値+10','gem','water'],['it_espd','速さの薬',300,'素早さの努力値+10','gem','light'],
+  ['plot','菜園を広げる',0,'+2マス（最大12）','seed'],['nest','孵化器を増やす',0,'+1（最大4）','egg','fire'],['box','仲間の枠 +10',600,'最大120','paw','light'],['train','修行場を増やす',0,'+1（最大4）','sword','fire']];
+const price=k=>k==='train'?1500*(G.train.length-1):k==='plot'?300*(G.plots.length-4):k==='nest'?1000*(G.nest.length-1):SHOP.find(x=>x[0]===k)[2];
 function renderGacha(){const b=$('b-gacha'),seg=sub2.gacha;document.querySelectorAll('#gseg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===seg));
-  if(seg==='shop'){b.innerHTML=`<div class="list">${SHOP.map(([k,n,_,d,ic,at])=>{const pr=price(k),max=(k==='plot'&&G.plots.length>=12)||(k==='nest'&&G.nest.length>=4)||(k==='box'&&G.boxMax>=120);
-    return`<div class="li"><span class="lic" data-vi="${ic}" data-at="${at||''}" data-s="30"></span><div><b>${n.replace('菜園',NM.plot).replace('孵化器',NM.nest)}</b><small>${d}${k.startsWith('seed_')?'・所持 '+G.seed[k.slice(5)]:k==='stone'?'・所持 '+G.inv.stone:''}</small></div><button class="btn sm" data-b="${k}" ${max||G.coins<pr?'disabled':''}>${max?'最大':pr.toLocaleString()+'コイン'}</button></div>`}).join('')}</div>`;icons(b);return}
+  if(seg==='shop'){b.innerHTML=`<div class="list">${SHOP.map(([k,n,_,d,ic,at])=>{const pr=price(k),max=(k==='train'&&G.train.length>=4)||(k==='plot'&&G.plots.length>=12)||(k==='nest'&&G.nest.length>=4)||(k==='box'&&G.boxMax>=120);
+    return`<div class="li"><span class="lic" data-vi="${ic}" data-at="${at||''}" data-s="30"></span><div><b>${n.replace('菜園',NM.plot).replace('孵化器',NM.nest)}</b><small>${d}${k.startsWith('seed_')?'・所持 '+G.seed[k.slice(5)]:k==='stone'?'・所持 '+G.inv.stone:k.startsWith('it_')?'・所持 '+(G.inv[k.slice(3)]||0):''}</small></div><button class="btn sm" data-b="${k}" ${max||G.coins<pr?'disabled':''}>${max?'最大':pr.toLocaleString()+'コイン'}</button></div>`}).join('')}</div>`;icons(b);return}
   b.innerHTML=`${lastPull.length?`<section class="sec res"><h3>結果</h3><div class="grid">${lastPull.map(e=>`<div class="tile q${e.r}"><span data-vi="egg" data-at="${e.attr}" data-s="30"></span><span class="rar">${stars(e.r)}</span><small>${LINE[e.line].n}・${ATTR[e.attr].n}</small></div>`).join('')}</div><p class="tip">卵ボックスに入れました（仲間 → ${NM.nest}で温めます）</p></section>`:''}
   <div class="list">${Object.entries(SHARD).map(([k,s])=>`<div class="li sd"><span class="lic" data-vi="gem" data-at="${k}" data-s="30"></span><div><b>${s.n}</b><small>所持 <b>${G.sh[k]}</b>・1回${s.cost}個</small><span class="rate">${s.rate.map((v,i)=>v?`<i style="flex:${v};background:${RC[i]}"></i>`:'').join('')}</span><small>${s.rate.map((v,i)=>v?`★${i+1} ${v}%`:'').filter(Boolean).join('　')}</small></div>
     <div class="pb"><button class="btn sm" data-pull="${k}" data-n="1" ${G.sh[k]<s.cost?'disabled':''}>1回</button><button class="btn sm sub" data-pull="${k}" data-n="10" ${G.sh[k]<s.cost*10?'disabled':''}>10連</button></div></div>`).join('')}</div>
-  <p class="tip">★が高いほどドラ・メカなどのレアな系統が出やすく、才能（能力）も高くなります。卵ボックス ${G.eggs.length}/30</p>`;icons(b)}
+  <p class="tip">★が高いほどドラ・メカなどのレアな系統が出やすく、才能（能力）も高くなります。卵ボックス ${G.eggs.length}/30</p>
+  <section class="sec" style="margin-top:12px"><h3>カケラ合成 <small>下のカケラを集めて上のカケラに</small></h3><div class="list">${SYN.map(([f,to,n])=>`<div class="li"><span class="lic" data-vi="gem" data-at="${to}" data-s="28"></span><div><b>${SHARD[to].n} ×1</b><small>${SHARD[f].n} ×${n}・所持 ${G.sh[f]}</small></div><div class="pb"><button class="btn sm" data-syn="${f}" data-n="1" ${G.sh[f]<n?'disabled':''}>合成</button><button class="btn sm sub" data-syn="${f}" data-n="99" ${G.sh[f]<n*2?'disabled':''}>まとめて</button></div></div>`).join('')}</div></section>`;icons(b)}
 $('gseg').addEventListener('click',e=>{const b=e.target.closest('button');if(b){sub2.gacha=b.dataset.s;renderGacha()}});
 $('b-gacha').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.pull)return pull(b.dataset.pull,+b.dataset.n);
+  if(b.dataset.syn){const [f,to,n]=SYN.find(x=>x[0]===b.dataset.syn),c=Math.min(+b.dataset.n,Math.floor(G.sh[f]/n));if(c<1)return;G.sh[f]-=c*n;G.sh[to]+=c;toast(`${SHARD[to].n}を${c}個つくりました`);after();return renderGacha()}
   if(b.dataset.b){const k=b.dataset.b,pr=price(k);if(G.coins<pr)return;G.coins-=pr;
-    if(k.startsWith('seed_'))G.seed[k.slice(5)]+=k==='seed_carrot'?3:1;else if(k==='stone')G.inv.stone++;else if(k==='w5')G.sh.w+=10;else if(k==='b2')G.sh.b+=5;else if(k==='plot'){G.plots.push({c:null,at:0},{c:null,at:0});bgC=null}else if(k==='nest')G.nest.push(null);else if(k==='box')G.boxMax+=10;
+    if(k.startsWith('seed_'))G.seed[k.slice(5)]+=k==='seed_carrot'?3:1;else if(k==='stone')G.inv.stone++;else if(k==='w5')G.sh.w+=10;else if(k==='b2')G.sh.b+=3;else if(k==='plot'){G.plots.push({c:null,at:0},{c:null,at:0});bgC=null}else if(k==='nest')G.nest.push(null);else if(k==='box')G.boxMax+=10;else if(k==='train')G.train.push(null);else if(k.startsWith('it_'))G.inv[k.slice(3)]=(G.inv[k.slice(3)]||0)+1;
     toast('お買い上げありがとうございます');after();renderGacha()}});
 
 // ================= 図鑑 =================
@@ -1470,18 +1499,19 @@ $('b-battle').addEventListener('click',e=>{const b=e.target.closest('button');if
 function enter(m){mode=m;for(const k of TABS.slice(1))$('p-'+k).hidden=true;$('p-detail').hidden=true;$('card').hidden=true;$('tabs').classList.add('off');$('p-mode').hidden=false;$('msg').hidden=m==='shmup'||m==='battle';layout();requestAnimationFrame(layout)}
 function leave(){mode='farm';$('p-mode').hidden=true;$('mode').innerHTML='';$('msg').hidden=true;$('tabs').classList.remove('off');layout();tab('battle');after()}
 function startStage(ch,s){if(!party().length)return toast('パーティがいません');const inf=stageInfo(ch,s);if(inf.role==='n')startCmd(ch,s,inf);else startShmup(ch,s,inf)}
-function mkMon(a,isFoe){const st=calc(a),ab=abOf(a.sp);if(ab==='might')st.atk=Math.floor(st.atk*1.25);return{a,ab,sp:a.sp,attr:a.attr,lv:a.lv,mv:a.mv.slice(),st,hp:st.mh,mh:st.mh,stg:{atk:0,def:0,spd:0},status:null,slp:0,prot:false,foe:isFoe}}
+function mkMon(a,isFoe){const st=calc(a),ab=abOf(a.sp);let ppU={};if(!isFoe&&a.u){syncPP(a);ppU=a.pp}if(ab==='might')st.atk=Math.floor(st.atk*1.25);return{a,ab,ppU,sp:a.sp,attr:a.attr,lv:a.lv,mv:a.mv.slice(),st,hp:st.mh,mh:st.mh,stg:{atk:0,def:0,spd:0},status:null,slp:0,prot:false,foe:isFoe}}
 function rewardMsg(ch,s,role,foes){const idx=(ch-1)*10+s-1,first=idx>=G.prog;if(first)G.prog=Math.max(G.prog,idx+1);foes.forEach(f=>regE(f.sp,f.attr));
   let c=Math.round((8+ch*7+s*2)*(role==='sub'?3:role==='boss'?5:foes.length*.8+.4));const got={},add=(k,n)=>{if(n>0){G.sh[k]+=n;got[k]=(got[k]||0)+n}};
-  if(role==='n'){add('w',2+R(3)+foes.length);if(Math.random()<.08*ch)add('b',1);if(Math.random()<.025*ch)add('g',1)}
-  else if(role==='sub'){add('b',3+Math.floor(ch/3));add('g',2);if(first)add('r',2);G.st.sub++}
-  else{add('g',3+Math.floor(ch/3));add('r',2);add('s',first?3:1);G.inv.stone++;G.st.boss++}
+  const its={},gi=(k,n)=>{G.inv[k]=(G.inv[k]||0)+n;its[k]=(its[k]||0)+n};
+  if(role==='n'){add('w',1+R(3));if(Math.random()<.03*ch)add('b',1);if(Math.random()<.005*ch)add('g',1);if(Math.random()<.06)gi('pp',1);if(Math.random()<.05)gi('bk1',1)}
+  else if(role==='sub'){add('w',4);add('b',1+Math.floor(ch/4));if(first||Math.random()<.2)add('g',1);gi('bk1',2);G.st.sub++}
+  else{add('b',2);add('g',1+Math.floor(ch/5));if(first)add('r',1);if(first&&ch%5===0)add('s',1);gi('bk2',1);if(Math.random()<.5)gi(pick(['ehp','eatk','edef','espd']),1);G.inv.stone++;G.st.boss++}
   if(first)c*=2;gain(c);G.st.win++;if(Math.random()<.35)G.seed[pick(['carrot','carrot','apple','dfruit'])]++;
   let rec='';if(ch<=5&&G.allies.length<G.boxMax){const f=pick(foes),pr=role==='n'?.15:role==='sub'?.06:.035;if(Math.random()<pr){addAlly(mkAlly(f.sp,f.attr,Math.max(5,f.lv-3)));G.st.rec++;rec=`・${BY[f.sp].n}が仲間になった！`}}
-  RW={c,got,stone:role==='boss',rec:rec?rec.replace(/^・|が仲間になった！$/g,''):'',first,unlock:first&&s===10&&ch<10,ch};
+  RW={c,got,its,stone:role==='boss',rec:rec?rec.replace(/^・|が仲間になった！$/g,''):'',first,unlock:first&&s===10&&ch<10,ch};
   const gs=Object.entries(got).map(([k,n])=>`${SHARD[k].n}×${n}`).join('・');
   return`${c}コイン${gs?'・'+gs:''}${role==='boss'?'・進化の石':''}${rec}${first&&s===10&&ch<10?'・次の章が開放されました！':''}`}
-function giveExp(foe,team){const xp=Math.floor(({n:44,sub:90,boss:140}[BY[foe.sp].role]||50)*foe.lv/5),ups=[];team.forEach(m=>{const g=m.hp>0?xp:Math.floor(xp/2);if(addExp(m.a,g*(m.lv<foe.lv?1.25:1))){ups.push(`${BY[m.sp].n}はLv${m.a.lv}に上がった！`);if(B&&m===me()&&m.hp>0)setTimeout(()=>pop('t','LEVEL UP','#e2c88d',11,1),400)}});return{xp,ups}}
+function giveExp(foe,team){const role=BY[foe.sp].role,xp=Math.floor(({n:44,sub:90,boss:140}[role]||50)*foe.lv/5),ups=[],ek=topStat(foe.sp),en={n:2,sub:4,boss:6}[role]||2;team.forEach(m=>{if(m.hp>0)addEV(m.a,ek,en);const g=m.hp>0?xp:Math.floor(xp/2);if(addExp(m.a,g*(m.lv<foe.lv?1.25:1))){ups.push(`${BY[m.sp].n}はLv${m.a.lv}に上がった！`);if(B&&m===me()&&m.hp>0)setTimeout(()=>pop('t','LEVEL UP','#e2c88d',11,1),400)}});return{xp,ups}}
 
 // ================= 演出（勝利・ボス撃破・ガチャ・孵化・進化・レベルアップ） =================
 const RCOL={1:'#b9b4a8',2:'#8fbf9a',3:'#7fa8d8',4:'#b08ad8',5:'#e2c070'};
@@ -1507,6 +1537,7 @@ function cineDraw(t){const c=CN.cv,g=c.getContext('2d'),w=c.width,h=c.height,o=C
 let RW=null;
 function resRows(){const r=RW;if(!r)return'';let rows=[`<div class="cr" style="--d:.5s"><span>コイン${r.first?'<i>初回2倍</i>':''}</span><b data-cnt="${r.c}" data-dl=".5">0</b></div>`];let d=.65;
   for(const k in r.got){rows.push(`<div class="cr" style="--d:${d}s"><span>${SHARD[k].n}</span><b>×${r.got[k]}</b></div>`);d+=.12}
+  for(const k in r.its||{}){rows.push(`<div class="cr" style="--d:${d}s"><span>${ITEMS[k][0]}</span><b>×${r.its[k]}</b></div>`);d+=.12}
   if(r.stone)rows.push(`<div class="cr" style="--d:${d}s"><span>進化の石</span><b>×1</b></div>`),d+=.12;
   if(r.rec)rows.push(`<div class="cr hl" style="--d:${d}s"><span>新しい仲間</span><b>${esc(r.rec)}</b></div>`),d+=.12;
   if(r.unlock)rows.push(`<div class="cr hl" style="--d:${d}s"><span>第${r.ch+1}章</span><b>開放</b></div>`);return`<div class="crw">${rows.join('')}</div>`}
@@ -1548,7 +1579,7 @@ const SPD=()=>OPT.fast?.5:1;
 function bCard(x,who,arr){const r=Math.max(0,x.hp)/x.mh;return`<div class="bc"><span class="who">${who}</span><div class="nmr"><b>${nm(x)}</b><small>Lv${x.lv}</small>${tag(x.attr)}<i class="abt" title="${AB[x.ab][1]}">${AB[x.ab][0]}</i></div><span class="pips">${arr.map(y=>`<i class="${y.hp>0?'':'off'}"></i>`).join('')}</span><div class="hpr">${bar(r*100,r<.25?'lo':r<.5?'mid':'')}<small>${Math.max(0,x.hp)} / ${x.mh}</small></div><div class="chips2">${stTag(x)}${stgTag(x)}</div></div>`}
 function drawB(){const m=me(),f=fo(),el=$('mode');let body='';
   if(B.menu==='sw'||B.menu==='force')body=`<div class="swl">${B.team.map((t,i)=>{const r=Math.max(0,t.hp)/t.mh;return`<button data-sw="${i}" ${t.hp<=0||i===B.ti||B.lock?'disabled':''}><canvas data-sp="${t.sp}" data-at="${t.attr}"></canvas><span><b>${nm(t)}</b> ${tag(t.attr)} <small>Lv${t.lv}・HP ${Math.max(0,t.hp)}/${t.mh}${i===B.ti?'・戦闘中':''}</small>${bar(r*100,r<.25?'lo':r<.5?'mid':'')}</span></button>`}).join('')}</div>${B.menu==='sw'?'<div class="bmenu"><button class="lnk" data-back>← 技に戻る</button></div>':''}`;
-  else body=`<div class="moves">${m.mv.map(id=>{const M=MVL[id],e=M.p?eff(M.t,f.attr):1,st=M.p&&M.t===m.attr;return`<button data-m="${id}" class="mvb on" ${B.lock?'disabled':''} style="--c:${ATTR[M.t].b}"><b>${M.n}${st?'<i class="st">一致</i>':''}</b><small>${ATTR[M.t].n}　${M.p?'威力 '+M.p+'　命中 '+M.a:mvDesc(M)}</small>${M.p&&e!==1?`<i class="ef ${e>1?'up':'dn'}">${e>1?'抜群':'半減'}</i>`:''}</button>`}).join('')}</div>
+  else body=`<div class="moves">${(m.mv.some(id=>ppLeft(m,id)>0)?m.mv:['struggle']).map(id=>{const M=MVL[id],e=M.p?eff(M.t,f.attr):1,st=M.p&&M.t===m.attr,pl=ppLeft(m,id),pm=PPMAX(id);return`<button data-m="${id}" class="mvb on${pl<=Math.ceil(pm/4)&&id!=='struggle'?' low':''}" ${B.lock||pl<=0?'disabled':''} style="--c:${ATTR[M.t].b}"><i class="pp">${id==='struggle'?'PP切れ':'PP '+pl+'/'+pm}</i><b>${M.n}${st?'<i class="st">一致</i>':''}</b><small>${ATTR[M.t].n}　${M.p?'威力 '+M.p+'　命中 '+M.a:mvDesc(M)}</small>${M.p&&e!==1?`<i class="ef ${e>1?'up':'dn'}">${e>1?'抜群':'半減'}</i>`:''}</button>`}).join('')}</div>
     <div class="bmenu"><button class="btn sub sm" data-sw2 ${B.lock||B.team.filter(t=>t.hp>0).length<2?'disabled':''}>交代</button><button class="lnk" data-run ${B.lock?'disabled':''}>逃げる</button><span class="sp"></span><button class="tgl" data-auto aria-pressed="${!!OPT.auto}">オート</button><button class="tgl" data-fast aria-pressed="${!!OPT.fast}">2倍速</button></div>`;
   el.innerHTML=`<div class="bhud">${bCard(f,'敵',B.foes)}${bCard(m,'味方',B.team)}</div><div class="blog" id="blog">${esc(B.log||'')}</div>${B.menu==='force'?'<p class="tip">次に出す仲間を選んでください</p>':B.menu==='sw'?'<p class="tip">交代する仲間を選んでください（交代すると相手が先に動きます）</p>':''}${body}`;
   sprC(el);layout();autoStep()}
@@ -1556,7 +1587,7 @@ function autoStep(){if(!B||!OPT.auto||B.lock||B.autoT||B.menu==='sw')return;B.au
   if(B.menu==='force'){const i=B.team.findIndex(t=>t.hp>0);if(i>=0)forceTo(i)}else if(B.menu==='mv')playerAct({id:aiPick(me(),fo())})},OPT.fast?380:760)}
 function forceTo(i){B.ti=i;B.menu='mv';say(`行け、${BY[me().sp].n}！`);drawB();const ie=onEnter(me(),fo());if(ie.length){B.lock=true;setTimeout(()=>seqSay(ie,()=>{B.lock=false;drawB()}),700*SPD())}}
 function onEnter(m,o){if(!B||m.ab!=='intim'||o.hp<=0)return[];o.stg.atk=clamp(o.stg.atk-1,-6,6);return[`${nm(m)}の「威圧」で${nm(o)}の攻撃が下がった！`]}
-function aiPick(f,t){const opts=f.mv.map(id=>{const M=MVL[id];let v;
+function aiPick(f,t){const av=f.mv.filter(id=>ppLeft(f,id)>0);if(!av.length)return'struggle';const opts=av.map(id=>{const M=MVL[id];let v;
   if(M.p){v=M.p*eff(M.t,t.attr)*(M.t===f.attr?1.5:1)*M.a/100*(M.multi?3:1)*SM(f.stg.atk)/SM(t.stg.def);if(t.prot)v*=.2}
   else if(M.heal)v=f.hp/f.mh<.4?140:f.hp/f.mh<.7?30:0;else if(M.protect)v=f.prot?0:(f.hp/f.mh<.3?40:10);else if(M.st)v=t.status?0:55*M.a/100;else if(M.self){const k=Object.keys(M.self)[0];v=M.self[k]>0&&f.stg[k]<2&&f.hp/f.mh>.6?50:5}else if(M.foe){const k=Object.keys(M.foe)[0];v=t.stg[k]>-2?28:0}else v=10;
   return{id,v:v*(.85+Math.random()*.3)}});opts.sort((a,b)=>b.v-a.v);return Math.random()<.85?opts[0].id:pick(opts).id}
@@ -1564,7 +1595,7 @@ function setSt(D,s){if(D.status||D.ab==='mypace')return false;if(s==='brn'&&D.at
 function useMove(A,D,id){const M=MVL[id],an=nm(A),dn=nm(D),out=[];
   if(A.status==='slp'){if(A.slp>0){A.slp--;return[`${an}はぐうぐう眠っている`]}A.status=null;out.push(`${an}は目を覚ました`)}
   if(A.status==='par'&&Math.random()<.25)return[`${an}は体がしびれて動けない！`];
-  out.push(`${an}の${M.n}！`);
+  out.push(`${an}の${M.n}！`);if(id!=='struggle'){A.ppU[id]=(A.ppU[id]||0)+1;if(!A.foe&&A.a.u&&!A.a.ppT)A.a.ppT=Date.now()}
   if(M.protect){if(A.lastProt&&Math.random()<.5){A.lastProt=false;return out.concat('しかし、うまく決まらなかった')}A.prot=true;A.lastProt=true;return out.concat(`${an}は守りの体勢に入った`)}A.lastProt=false;
   if(M.heal){const h=Math.round(A.mh*M.heal);A.hp=Math.min(A.mh,A.hp+h);pop(A.foe?'f':'t','+'+h,'#52e08a',15);if(M.cure)A.status=null;return out.concat(`HPが${h}回復した`)}
   if(M.self&&!M.p){for(const k in M.self)A.stg[k]=clamp(A.stg[k]+M.self[k],-6,6);pop(A.foe?'f':'t',STATN[Object.keys(M.self)[0]]+'↑','#ffd768',12);return out.concat(`${an}の${STATN[Object.keys(M.self)[0]]}が上がった！`)}
@@ -1579,7 +1610,7 @@ function useMove(A,D,id){const M=MVL[id],an=nm(A),dn=nm(D),out=[];
   D.hp-=tot;const now=performance.now(),side=D.foe?'f':'t';B.anim={who:A.foe?'f':'t',t0:now,t:M.t};B.hit={w:side,until:now+560,t0:now+170};
   fxHit(side,tot,{crit,eff:e,col:ATTR[M.t].b,hits,t:M.t});
   out.push(`${dn}に${tot}のダメージ${hits>1?`（${hits}回当たった）`:''}${crit?'。急所に当たった！':''}${e>1?'。効果は抜群だ！':e<1?'。効果は今ひとつのようだ':''}`);
-  if(M.recoil){const r=Math.max(1,Math.floor(tot*M.recoil));A.hp-=r;setTimeout(()=>pop(A.foe?'f':'t',r,'#ff8a96',12),350);out.push(`${an}は反動で${r}のダメージを受けた`)}
+  if(M.recoil){const r=Math.max(1,Math.floor((id==='struggle'?A.mh:tot)*M.recoil));A.hp-=r;setTimeout(()=>pop(A.foe?'f':'t',r,'#ff8a96',12),350);out.push(`${an}は反動で${r}のダメージを受けた`)}
   if(M.drain){A.hp=Math.min(A.mh,A.hp+Math.floor(tot*M.drain));out.push(`${an}はHPを吸い取った`)}
   if(M.self){for(const k in M.self)A.stg[k]=clamp(A.stg[k]+M.self[k],-6,6);if(M.self.atk<0)out.push(`${an}の攻撃が下がった`)}
   if(['static','poison','flame'].includes(D.ab)&&A.hp>0&&Math.random()<.3){const st2={static:'par',poison:'psn',flame:'brn'}[D.ab];if(setSt(A,st2))out.push(`${dn}の「${AB[D.ab][0]}」で${an}は${STSN[st2]}状態になった！`)}
@@ -1742,7 +1773,7 @@ function shmupTick(t){if(!S)return;const dt=S.last?Math.min(.033,(t-S.last)/1000
   circ(cx,hx,hy,1.8,'#fff');circ(cx,hx,hy,1.2,'#ff2e5b');
   const bc=ATTR[e.attr].b;for(const b of S.bul){circ(cx,b.x,b.y,2.1,b.h>0?'#ff2e5b':bc);circ(cx,b.x,b.y,1.1,'#fff')}
   S.pops=drawPops(S.pops,performance.now());const hp=$('shp');if(hp)hp.style.width=Math.max(0,e.hp/e.mh*100)+'%'}
-function winS(){const s=S;S=null;const lv0=s.team.map(m=>m.a.lv),g=Math.floor(({sub:90,boss:140}[s.role])*s.e.lv/5);s.team.forEach(m=>addExp(m.a,g*(m.hp>0?1:.5)*(m.a.lv<s.e.lv?1.25:1)));
+function winS(){const s=S;S=null;const lv0=s.team.map(m=>m.a.lv),ek=topStat(s.e.sp);s.team.forEach(m=>{if(m.hp>0)addEV(m.a,ek,s.role==='boss'?8:5)});const g=Math.floor(({sub:90,boss:140}[s.role])*s.e.lv/5);s.team.forEach(m=>addExp(m.a,g*(m.hp>0?1:.5)*(m.a.lv<s.e.lv?1.25:1)));
   say(`${s.role==='boss'?'ボス':'副ボス'}撃破！ ${rewardMsg(s.ch,s.s,s.role,[{sp:s.e.sp,attr:s.e.attr,lv:s.e.lv}])}`);leave();showBoss(s.role,s.e,s.ch,s.s,s.team,lv0)}
 function loseS(){S=null;say('全滅してしまった… 相性の良い仲間に交代しながら戦おう');leave();showLose('相性の良い仲間に交代しながら戦おう')}
 addEventListener('keydown',e=>{if(!S)return;const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(k){e.preventDefault();if(k[0])S.kx=k[0];if(k[1])S.ky=k[1]}});
