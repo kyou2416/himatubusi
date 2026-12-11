@@ -1134,7 +1134,7 @@ function addEV(a,k,n){a.ev=a.ev||{hp:0,atk:0,def:0,spd:0};const tot=a.ev.hp+a.ev
 const topStat=sp=>{const b=base(sp);return['hp','atk','def','spd'].reduce((x,y)=>b[y]>b[x]?y:x)};
 const TRN={exp:['基礎修行','経験値が多くたまる',null],hp:['持久走','HPの努力値が上がる','hp'],atk:['打ち込み','攻撃の努力値が上がる','atk'],def:['受け身','防御の努力値が上がる','def'],spd:['走り込み','素早さの努力値が上がる','spd']};
 const DUR=[[10,'10分',.35,4],[60,'1時間',1.3,14],[240,'4時間',3.6,40]];
-const VER='2026.12.11c';
+const VER='2026.12.11d';
 const SYN=[['w','b',10],['b','g',8],['g','r',6],['r','s',5]];
 let trC='exp',trD=1;
 const TIER={fire:['ember','flame','blast','wisp'],water:['gun','surf','hydro','aheal'],wood:['leaf','drain','storm','powder'],light:['spark','bolt','ray','twave'],dark:['bite','shadow','night','hypno']};
@@ -1378,20 +1378,35 @@ function after(){checkAch();save();hud()}
 const sprC=root=>root.querySelectorAll('canvas[data-sp]').forEach(c=>thumb(c,c.dataset.sp,c.dataset.at));
 
 // ================= 仲間 =================
-let asort='lv';
+let asort='lv',emode='hatch',esel=[],amode=false,asel=[],sellArm=0;
+const SELLC=[0,30,80,250,700,1800],EGGC=[0,25,70,220,650,1600];
+const sellPrice=a=>Math.round(SELLC[BY[a.sp].rar]*(1+a.lv/25)*(1+(a.awk||0)*.4));
+function mkEgg(r){const xl=XBASE.filter(id=>BY[id].rar===r);if(xl.length&&Math.random()<.4){const sp=pick(xl);return{r,line:'x',attr:BY[sp].fa,sp}}return{r,line:pick(EGGL[r]),attr:pick(AK)}}
+const eggLbl=e=>(e.line==='x'?'珍獣':LINE[e.line].n)+'・'+ATTR[e.attr].n;
 function renderAlly(){const now=Date.now(),b=$('b-ally');G.train=G.train.map(x=>x&&byU(x.u)?x:null);const list=G.allies.slice().sort(asort==='lv'?(x,y)=>y.lv-x.lv:asort==='rar'?(x,y)=>BY[y.sp].rar-BY[x.sp].rar||y.lv-x.lv:(x,y)=>x.sp.localeCompare(y.sp)||AK.indexOf(x.attr)-AK.indexOf(y.attr));
   b.innerHTML=`<section class="sec"><h3>${NM.nest} <small>${G.nest.filter(Boolean).length}/${G.nest.length}</small></h3><div class="nests">${G.nest.map((e,i)=>e?`<div class="ns"><span data-vi="egg" data-at="${e.attr}" data-s="34"></span><span class="rar">${stars(e.r)}</span>${now>=e.at?`<button class="btn sm" data-hatch="${i}">かえす</button>`:`<small>あと${Math.ceil((e.at-now)/60000)}分</small>`}</div>`:`<div class="ns em"><small>空き</small></div>`).join('')}</div>
-    ${G.eggs.length?`<p class="tip">卵ボックス（${G.eggs.length}個）：タップすると${NM.nest}で温めます</p><div class="grid">${G.eggs.map((e,i)=>`<button class="tile q${e.r}" data-put="${i}"><span data-vi="egg" data-at="${e.attr}" data-s="30"></span><span class="rar">${stars(e.r)}</span><small>${LINE[e.line].n}・${ATTR[e.attr].n}</small></button>`).join('')}</div>`:'<p class="tip">卵はガチャで手に入ります</p>'}</section>
+    ${G.eggs.length?(()=>{const sr=esel.length?G.eggs[esel[0]].r:0,tot=esel.reduce((s,i)=>s+EGGC[G.eggs[i].r],0);return`<h4>卵ボックス（${G.eggs.length}/30）</h4><div class="seg">${[['hatch','温める'],['fuse','合成'],['sell','売却']].map(([k,n])=>`<button data-emode="${k}" aria-pressed="${emode===k}">${n}</button>`).join('')}</div>
+      <p class="tip">${emode==='hatch'?`タップすると${NM.nest}で温めます`:emode==='fuse'?'同じレア度の卵を3つ選ぶと、1つ上のレア度の卵になります（★5は合成できません）':'選んだ卵をコインに換えます'}</p>
+      <div class="grid">${G.eggs.map((e,i)=>`<button class="tile q${e.r} ${esel.includes(i)?'sel':''}" data-egg="${i}" ${emode==='fuse'&&e.r>=5?'disabled':''}><span data-vi="egg" data-at="${e.attr}" data-s="30"></span><span class="rar">${stars(e.r)}</span><small>${eggLbl(e)}</small></button>`).join('')}</div>
+      ${emode==='fuse'?`<button class="btn" style="width:100%;margin-top:10px" data-efuse ${esel.length===3?'':'disabled'}>${esel.length===3?`${stars(sr)}×3 → ${stars(sr+1)}の卵を作る`:`卵を選んでください（${esel.length}/3）`}</button>`:''}
+      ${emode==='sell'?`<button class="btn warn" style="width:100%;margin-top:10px" data-esell ${esel.length?'':'disabled'}>${esel.length?`${esel.length}個を売却（${tot.toLocaleString()}コイン）`:'売る卵を選んでください'}</button>`:''}`})():'<p class="tip">卵はガチャで手に入ります</p>'}</section>
   <section class="sec"><h3>修行場 <small>${G.train.filter(Boolean).length}/${G.train.length}・仲間の詳細から出発</small></h3><div class="nests">${G.train.map((x,i)=>{const a=x&&byU(x.u);if(!a)return`<div class="ns em"><small>空き</small></div>`;const left=x.end-now;return`<div class="ns"><canvas data-sp="${a.sp}" data-at="${a.attr}" style="width:44px;height:40px"></canvas><small>${TRN[x.c][0]}</small>${left<=0?`<button class="btn sm" data-tget="${i}">受け取る</button>`:`<small>あと${Math.ceil(left/60000)}分</small>`}</div>`}).join('')}</div></section>
   <section class="sec"><h3>パーティ <small>${G.party.length}/3・先頭がリーダー</small></h3><div class="party">${[0,1,2].map(i=>{const a=byU(G.party[i]);return a?`<button class="tile big q${BY[a.sp].rar}" data-det="${a.u}"><canvas data-sp="${a.sp}" data-at="${a.attr}"></canvas><b>${esc(BY[a.sp].n)}</b><small>Lv${a.lv}・${ATTR[a.attr].n}</small></button>`:`<div class="tile big em">空き</div>`}).join('')}</div></section>
-  <section class="sec"><h3>仲間一覧 <small>${G.allies.length}/${G.boxMax}</small></h3><div class="chips">${[['lv','レベル順'],['rar','レア度順'],['sp','種類順']].map(([k,n])=>`<button data-sort="${k}" class="${asort===k?'on':''}">${n}</button>`).join('')}</div>
-  <div class="grid">${list.map(a=>`<button class="tile q${BY[a.sp].rar} ${G.party.includes(a.u)?'inp':''}" data-det="${a.u}"><canvas data-sp="${a.sp}" data-at="${a.attr}"></canvas><span class="rar">${stars(BY[a.sp].rar)}${a.awk?'<i>+'+a.awk+'</i>':''}</span><small>Lv${a.lv}</small></button>`).join('')}</div></section>`;
+  <section class="sec"><h3>仲間一覧 <small>${G.allies.length}/${G.boxMax}</small></h3><div class="chips">${[['lv','レベル順'],['rar','レア度順'],['sp','種類順']].map(([k,n])=>`<button data-sort="${k}" class="${asort===k?'on':''}">${n}</button>`).join('')}<button data-amode class="${amode?'on':''}">まとめて売却</button></div>${amode?`<p class="tip">売る仲間を選んでください（パーティ・修行中の仲間は選べません）</p><button class="btn warn" style="width:100%;margin-bottom:10px" data-asell ${asel.length?'':'disabled'}>${asel.length?`${asel.length}匹を売却（${asel.reduce((s,u)=>s+sellPrice(byU(u)),0).toLocaleString()}コイン）`:'売る仲間を選んでください'}</button>`:''}
+  <div class="grid">${list.map(a=>`<button class="tile q${BY[a.sp].rar} ${G.party.includes(a.u)?'inp':''} ${asel.includes(a.u)?'sel':''}" ${amode?`data-as="${a.u}" ${G.party.includes(a.u)||inTrain(a.u)?'disabled':''}`:`data-det="${a.u}"`}><canvas data-sp="${a.sp}" data-at="${a.attr}"></canvas><span class="rar">${stars(BY[a.sp].rar)}${a.awk?'<i>+'+a.awk+'</i>':''}</span><small>Lv${a.lv}</small></button>`).join('')}</div></section>`;
   icons(b);sprC(b)}
 $('b-ally').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.tget!=null){const i=+b.dataset.tget,x=G.train[i],m=x&&byU(x.u);G.train[i]=null;if(!m)return renderAlly();const D=DUR[x.d],f0=m.lv,xp=Math.round(need(m.lv)*D[2]*(x.c==='exp'?1.6:1)),sk=TRN[x.c][2];const up=addExp(m,xp);let ev=0;if(sk)ev=addEV(m,sk,D[3]);m.mood=cl(m.mood+8);
     if(G.party.length<3)G.party.push(m.u);if(up)lvBanner(m,f0);toast(`${BY[m.sp].n}が修行から帰ってきた！ 経験値+${xp}${sk?`・${EVN[sk]}の努力値+${ev}`:''}`);after();return renderAlly()}
   if(b.dataset.sort){asort=b.dataset.sort;return renderAlly()}
   if(b.dataset.det)return openDetail(+b.dataset.det);
+  if(b.dataset.emode){emode=b.dataset.emode;esel=[];sellArm=0;return renderAlly()}
+  if(b.dataset.egg!=null){const i=+b.dataset.egg;if(emode==='hatch')b.dataset.put=i;else{if(esel.includes(i))esel=esel.filter(x=>x!==i);else if(emode==='fuse'){if(esel.length&&G.eggs[esel[0]].r!==G.eggs[i].r)esel=[i];else if(esel.length<3)esel.push(i)}else esel.push(i);sellArm=0;return renderAlly()}}
+  if(b.hasAttribute('data-efuse')){if(esel.length!==3)return;const r=G.eggs[esel[0]].r;if(r>=5||esel.some(i=>G.eggs[i].r!==r))return;esel.sort((x,y)=>y-x).forEach(i=>G.eggs.splice(i,1));esel=[];const e=mkEgg(r+1);G.eggs.push(e);after();renderAlly();return gachaShow([e])}
+  if(b.hasAttribute('data-esell')){if(!esel.length)return;if(Date.now()-sellArm>3500){sellArm=Date.now();b.textContent='もう一度押すと売却';return}const c=esel.reduce((s,i)=>s+EGGC[G.eggs[i].r],0);esel.sort((x,y)=>y-x).forEach(i=>G.eggs.splice(i,1));esel=[];sellArm=0;gain(c);toast(`卵を売って${c.toLocaleString()}コインを手に入れた`);after();return renderAlly()}
+  if(b.hasAttribute('data-amode')){amode=!amode;asel=[];sellArm=0;return renderAlly()}
+  if(b.dataset.as){const u=+b.dataset.as;asel=asel.includes(u)?asel.filter(x=>x!==u):asel.concat(u);sellArm=0;return renderAlly()}
+  if(b.hasAttribute('data-asell')){if(!asel.length)return;if(Date.now()-sellArm>3500){sellArm=Date.now();b.textContent='もう一度押すと売却';return}let c=0;for(const u of asel){const a=byU(u);if(!a||G.party.includes(u)||inTrain(u))continue;c+=sellPrice(a);G.allies=G.allies.filter(x=>x.u!==u)}asel=[];amode=false;sellArm=0;gain(c);toast(`仲間を売却して${c.toLocaleString()}コインを手に入れた`);after();return renderAlly()}
   if(b.dataset.put!=null){const i=G.nest.indexOf(null);if(i<0)return toast(NM.nest+'がいっぱいです（'+NM.shop+'で増やせます）');const e=G.eggs.splice(+b.dataset.put,1)[0];G.nest[i]=Object.assign(e,{at:Date.now()+HATCH[e.r]*60000});toast(`${stars(e.r)}の卵を温め始めました（${HATCH[e.r]}分）`);after();return renderAlly()}
   if(b.dataset.hatch!=null){if(G.allies.length>=G.boxMax)return toast('仲間がいっぱいです。お別れするかお店で枠を増やしましょう');const i=+b.dataset.hatch,e=G.nest[i];G.nest[i]=null;const a=addAlly(mkAlly(e.sp||e.line+'1',e.attr,5,1+.05*(e.r-1)));G.st.hatch++;hatchShow(a);after();renderAlly()}});
 let detU=null;
@@ -1412,7 +1427,7 @@ function renderDetail(){const a=byU(detU);if(!a){$('p-detail').hidden=true;retur
   ${(()=>{const own=Object.keys(ITEMS).filter(k=>G.inv[k]>0);return`<section class="sec"><h3>アイテム <small>${own.length?'タップで使う':'お店で買えます'}</small></h3>${own.length?`<div class="list">${own.map(k=>`<div class="li"><span class="lic" data-vi="${k[0]==='b'?'book':k==='pp'?'apple':'gem'}" data-at="${k==='eatk'?'fire':k==='edef'?'water':k==='espd'?'light':k==='ehp'?'wood':'light'}" data-s="26"></span><div><b>${ITEMS[k][0]}</b><small>${ITEMS[k][2]}・所持 ${G.inv[k]}</small></div><button class="btn sm" data-use="${k}">使う</button></div>`).join('')}</div>`:''}</section>`})()}
   <section class="sec"><h3>合成</h3>${nf.length?`<p class="tip">同じ「${esc(s.n)}」を素材にして進化（Lv${EVLV[s.st]}以上${s.st===3?'・進化の石×3':''}）</p>`:`<p class="tip">同じ「${esc(s.n)}」を素材にして覚醒（能力＋6%、最大+5）</p>`}
     ${mats.length?`<div class="grid">${mats.map(m=>`<button class="tile q${BY[m.sp].rar} ${fuseMat===m.u?'sel':''} ${G.party.includes(m.u)?'inp':''}" data-mat="${m.u}"><canvas data-sp="${m.sp}" data-at="${m.attr}"></canvas><small>Lv${m.lv}・${ATTR[m.attr].n}</small></button>`).join('')}</div>`:'<p class="tip">素材にできる仲間がいません</p>'}<div id="fuse"></div></section>
-  <div class="row"><button class="btn" data-p="party">${inP?'パーティから外す':'パーティに入れる'}</button>${inP&&G.party[0]!==a.u?'<button class="btn sub" data-p="lead">リーダーにする</button>':''}<button class="btn warn" data-p="rel">お別れ</button></div>`;
+  <div class="row"><button class="btn" data-p="party">${inP?'パーティから外す':'パーティに入れる'}</button>${inP&&G.party[0]!==a.u?'<button class="btn sub" data-p="lead">リーダーにする</button>':''}<button class="btn warn" data-p="rel">売却（${sellPrice(a).toLocaleString()}コイン）</button></div>`;
   thumb($('dS'),a.sp,a.attr);sprC($('b-detail'));icons($('b-detail'));if(fuseMat)showFuse(a)}
 let fuseMat=null,depArm=0;
 $('b-detail').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=byU(detU);if(!a)return;
@@ -1424,8 +1439,8 @@ $('b-detail').addEventListener('click',e=>{const b=e.target.closest('button');if
   if(b.dataset.mv){const m=b.dataset.mv;if(a.mv.includes(m)){if(a.mv.length<=1)return toast('技は1つ以上必要です');a.mv=a.mv.filter(x=>x!==m)}else{if(a.mv.length>=4)return toast('装備できる技は4つまでです');a.mv.push(m)}after();return renderDetail()}
   if(b.dataset.p==='party'){if(inTrain(a.u))return toast('修行中です');if(G.party.includes(a.u)){if(G.party.length<=1)return toast('パーティには1匹以上必要です');G.party=G.party.filter(x=>x!==a.u)}else{if(G.party.length>=3)return toast('パーティは3匹までです');G.party.push(a.u)}after();return renderDetail()}
   if(b.dataset.p==='lead'){G.party=[a.u].concat(G.party.filter(x=>x!==a.u));after();return renderDetail()}
-  if(b.dataset.p==='rel'){if(inTrain(a.u))return toast('修行中はお別れできません');if(G.allies.length<=1)return toast('最後の仲間とはお別れできません');if(Date.now()-depArm>3500){depArm=Date.now();b.textContent='もう一度押すとお別れ';return}
-    const s=BY[a.sp];gain(20*s.rar+a.lv*2);G.sh.w+=2*s.rar;G.allies=G.allies.filter(x=>x.u!==a.u);G.party=G.party.filter(x=>x!==a.u);if(!G.party.length&&G.allies.length)G.party=[G.allies[0].u];toast(`${s.n}は旅立ちました（コインとカケラを獲得）`);depArm=0;after();$('p-detail').hidden=true;return renderAlly()}
+  if(b.dataset.p==='rel'){if(inTrain(a.u))return toast('修行中は売却できません');if(G.allies.length<=1)return toast('最後の仲間は売却できません');if(Date.now()-depArm>3500){depArm=Date.now();b.textContent='もう一度押すと売却';return}
+    const s=BY[a.sp];gain(sellPrice(a));G.allies=G.allies.filter(x=>x.u!==a.u);G.party=G.party.filter(x=>x!==a.u);if(!G.party.length&&G.allies.length)G.party=[G.allies[0].u];toast(`${s.n}を売却しました（${sellPrice(a).toLocaleString()}コイン）`);depArm=0;after();$('p-detail').hidden=true;return renderAlly()}
   if(b.dataset.mat){fuseMat=+b.dataset.mat;return renderDetail()}
   if(b.dataset.ev)return doFuse(a,b.dataset.ev)});
 function showFuse(a){const m=byU(fuseMat),s=BY[a.sp],nf=nextForms(a),el=$('fuse');if(!m)return;
@@ -1441,7 +1456,7 @@ function doFuse(a,to){const m=byU(fuseMat);if(!m)return;G.allies=G.allies.filter
 // ================= ガチャ・お店 =================
 let lastPull=[];
 function roll(k){const r=SHARD[k].rate,x=Math.random()*100;let s=0;for(let i=0;i<5;i++){s+=r[i];if(x<s)return i+1}return 4}
-function pull(k,n){const S0=SHARD[k],out=[];for(let i=0;i<n;i++){if(G.sh[k]<S0.cost||G.eggs.length>=30)break;G.sh[k]-=S0.cost;const r=roll(k),xl=XBASE.filter(id=>BY[id].rar===r);let e={r,line:pick(EGGL[r]),attr:pick(AK)};if(xl.length&&Math.random()<.4){const sp=pick(xl);e={r,line:'x',attr:BY[sp].fa,sp}}G.eggs.push(e);G.st.pulls++;if(r===5)G.st.r5++;out.push(e)}
+function pull(k,n){const S0=SHARD[k],out=[];for(let i=0;i<n;i++){if(G.sh[k]<S0.cost||G.eggs.length>=30)break;G.sh[k]-=S0.cost;const r=roll(k),e=mkEgg(r);G.eggs.push(e);G.st.pulls++;if(r===5)G.st.r5++;out.push(e)}
   if(!out.length)return toast(G.eggs.length>=30?'卵ボックスがいっぱいです（30個まで）':'カケラが足りません');lastPull=out;after();renderGacha();gachaShow(out)}
 const RC=['#a7afc4','#5ab0ff','#22b07d','#b45cff','#f2b705'];
 const SHOP=[['seed_carrot','にんじんの種 ×3',CROP.carrot.seed,'3分で3個とれる','carrot'],['seed_apple','りんごの種',CROP.apple.seed,'15分で2個とれる','apple'],['seed_dfruit','ドラゴンフルーツの種',CROP.dfruit.seed,'60分で1個・経験値が多い','dfruit'],
